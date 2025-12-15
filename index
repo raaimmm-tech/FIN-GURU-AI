@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>FIN-GURU AI MVP</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #040711;
+      --card: #0c1020;
+      --accent: #35d688;
+      --accent-soft: rgba(53, 214, 136, 0.15);
+      --accent-strong: rgba(53, 214, 136, 0.35);
+      --text: #f4f6fb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --warning: #fbbf24;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 9px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #101530, #020308 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 1100px;
+      width: 100%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.02), rgba(53, 214, 136, 0.03));
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
+      padding: 20px;
+      backdrop-filter: blur(26px);
+    }
+
+    @media (min-width: 900px) {
+      .app {
+        padding: 26px 30px 30px;
+      }
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 20% 10%, #7cf9c3, #1a9f63 55%, #052414 90%);
+      box-shadow: 0 0 25px rgba(53, 214, 136, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #02130a;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-icon::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      opacity: 0.8;
+    }
+
+    .logo-text-main {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .logo-text-sub {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 999px;
+      padding: 3px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      position: relative;
+    }
+
+    .mode-pill {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      width: calc(50% - 3px);
+      border-radius: 999px;
+      background: radial-gradient(circle at 10% 0, rgba(252, 254, 255, 0.9), rgba(53, 214, 136, 0.6));
+      box-shadow: 0 8px 26px rgba(53, 214, 136, 0.7);
+      transition: transform 0.2s ease-out;
+      z-index: 0;
+    }
+
+    .mode-pill.adult {
+      transform: translateX(100%);
+    }
+
+    .mode-option {
+      position: relative;
+      z-index: 1;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .mode-option span.icon {
+      font-size: 14px;
+    }
+
+    .mode-option.active {
+      color: #020617;
+    }
+
+    .mode-option.inactive {
+      opacity: 0.65;
+    }
+
+    .user-info {
+      text-align: right;
+    }
+
+    .user-role {
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 2px;
+    }
+
+    .user-name {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Layout main */
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1.65fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left column */
+
+    .left-col-top {
+      margin-bottom: 14px;
+    }
+
+    .greeting-card {
+      background: radial-gradient(circle at 0% 0%, rgba(148, 163, 184, 0.12), transparent 50%),
+        radial-gradient(circle at 100% 0%, rgba(53, 214, 136, 0.18), transparent 45%),
+        linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.9));
+      border-radius: 20px;
+      padding: 16px 16px 16px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .greeting-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .greeting-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      max-width: 260px;
+    }
+
+    .greeting-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(10px);
+      color: var(--muted);
+    }
+
+    .pill.accent {
+      border-color: rgba(53, 214, 136, 0.75);
+      background: rgba(22, 163, 74, 0.18);
+      color: #bbf7d0;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(53, 214, 136, 0.8);
+    }
+
+    .greeting-mentor {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .mentor-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 20% 0, #fbbf24, #f97316 50%, #7c2d12 90%);
+      position: relative;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.7);
+    }
+
+    .mentor-avatar::after {
+      content: "AI";
+      position: absolute;
+      inset: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #022c22;
+      background: rgba(248, 250, 252, 0.95);
+    }
+
+    /* Stats */
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: radial-gradient(circle at 0 0, rgba(53, 214, 136, 0.18), transparent 50%),
+        linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.9));
+      border-radius: 16px;
+      padding: 10px 10px 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-title {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .stat-tag {
+      font-size: 11px;
+      color: #bbf7d0;
+    }
+
+    .stat-chip {
+      position: absolute;
+      right: 8px;
+      bottom: 7px;
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      color: var(--muted);
+    }
+
+    .stat-chip.green {
+      border-color: rgba(34, 197, 94, 0.85);
+      color: #bbf7d0;
+      background: rgba(21, 128, 61, 0.3);
+    }
+
+    .stat-chip.red {
+      border-color: rgba(248, 113, 113, 0.85);
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.45);
+    }
+
+    /* Tabs */
+
+    .tabs {
+      margin-top: 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 18px;
+      padding: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 0;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 7px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn span.icon {
+      font-size: 14px;
+    }
+
+    .tab-btn.active {
+      background: radial-gradient(circle at 15% 0, rgba(252, 254, 255, 0.95), rgba(53, 214, 136, 0.6));
+      color: #020617;
+      box-shadow: 0 5px 18px rgba(34, 197, 94, 0.6);
+      font-weight: 600;
+    }
+
+    /* Right column main content */
+
+    .panel {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 14px 14px 14px;
+      min-height: 260px;
+    }
+
+    .panel-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .panel-subtitle {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .panel-badge {
+      font-size: 10px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--muted);
+    }
+
+    .panel-body {
+      font-size: 13px;
+    }
+
+    /* Budget form & list */
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .input {
+      flex: 1;
+      min-width: 110px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 7px 9px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input::placeholder {
+      color: rgba(148, 163, 184, 0.7);
+    }
+
+    .select {
+      flex: 1;
+      min-width: 110px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 7px 9px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .btn {
+      border-radius: 11px;
+      border: none;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #02140a;
+      box-shadow: 0 7px 26px rgba(34, 197, 94, 0.7);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.8);
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 6px;
+    }
+
+    .budget-list {
+      max-height: 160px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+
+    .budget-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 7px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.92);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .tag-pill {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: var(--muted);
+    }
+
+    .tag-pill.green {
+      border-color: rgba(34, 197, 94, 0.9);
+      color: #bbf7d0;
+      background: rgba(21, 128, 61, 0.4);
+    }
+
+    .tag-pill.red {
+      border-color: rgba(248, 113, 113, 0.9);
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.6);
+    }
+
+    /* Chat */
+
+    .chat-window {
+      background: radial-gradient(circle at 0 0, rgba(53, 214, 136, 0.16), transparent 55%),
+        rgba(15, 23, 42, 0.96);
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 10px;
+      height: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 7px 9px;
+      border-radius: 11px;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(15, 118, 110, 0.9);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .levels-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      margin-bottom: 6px;
+    }
+
+    .level-card {
+      flex: 1;
+      min-width: 150px;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 7px 8px;
+      font-size: 12px;
+    }
+
+    .level-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .level-name {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .level-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .level-xp {
+      font-size: 10px;
+      color: #bbf7d0;
+    }
+
+    .xp-bar-wrap {
+      margin-top: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      overflow: hidden;
+      height: 7px;
+    }
+
+    .xp-bar {
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, #22c55e, #a3e635);
+      box-shadow: 0 0 12px rgba(132, 204, 22, 0.8);
+    }
+
+    .goals-list {
+      margin-top: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .goal-item {
+      padding: 6px 7px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+      font-size: 12px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .goal-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .goal-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge-soft {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.8);
+    }
+
+    /* Games / achievements */
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .game-card {
+      background: radial-gradient(circle at 0 0, rgba(53, 214, 136, 0.16), transparent 50%),
+        rgba(15, 23, 42, 0.96);
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      padding: 8px 9px;
+      font-size: 12px;
+    }
+
+    .game-title {
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .game-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .badge-mini {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--muted);
+    }
+
+    .badge-mini.green {
+      border-color: rgba(34, 197, 94, 0.9);
+      color: #bbf7d0;
+    }
+
+    .achievements-row {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .achievement {
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+      color: var(--muted);
+    }
+
+    .achievement.done {
+      border-style: solid;
+      border-color: rgba(34, 197, 94, 0.9);
+      color: #bbf7d0;
+      background: rgba(22, 163, 74, 0.2);
+    }
+
+    /* Responsive tweaks */
+
+    @media (max-width: 600px) {
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .greeting-mentor {
+        position: static;
+        margin-top: 8px;
+      }
+
+      .logo-text-main {
+        font-size: 18px;
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="logo">
+        <div class="logo-icon">FG</div>
+        <div>
+          <div class="logo-text-main">FIN‑GURU AI</div>
+          <div class="logo-text-sub">financial mentor</div>
+        </div>
+      </div>
+      <div class="mode-switch" id="modeSwitch">
+        <div class="mode-pill" id="modePill"></div>
+        <div class="mode-option active" data-mode="kid">
+          <span class="icon">🎮</span>
+          Кid
+        </div>
+        <div class="mode-option inactive" data-mode="adult">
+          <span class="icon">💼</span>
+          Adult
+        </div>
+      </div>
+      <div class="user-info">
+        <div class="user-role" id="userRole">Режим: Ребенок</div>
+        <div class="user-name" id="userName">Гость • Уровень 1</div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div>
+        <div class="left-col-top">
+          <div class="greeting-card" id="greetingCard">
+            <div class="greeting-title" id="greetingTitle">
+              Привет! Построим твой первый бюджет 🎯
+            </div>
+            <div class="greeting-subtitle" id="greetingSubtitle">
+              Отвечай на простые вопросы, выполняй задания — и прокачивай свой финансовый IQ.
+            </div>
+            <div class="greeting-badges">
+              <div class="pill accent">
+                <div class="pill-dot"></div>
+                AI‑куратор всегда на связи
+              </div>
+              <div class="pill">
+                <span>⭐</span>
+                +10 XP за первое действие
+              </div>
+            </div>
+            <div class="greeting-mentor">
+              <div class="mentor-avatar"></div>
+              <span>FIN‑GURU: «Сейчас разберёмся с твоими деньгами»</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-title">Баланс месяца</div>
+            <div class="stat-value" id="balanceValue">0 ₽</div>
+            <div class="stat-tag" id="balanceTag">Добавь доходы и траты</div>
+            <div class="stat-chip" id="balanceChip">Совет появится позже</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Финансовый уровень</div>
+            <div class="stat-value" id="levelValue">1</div>
+            <div class="stat-tag" id="xpValue">0 / 100 XP</div>
+            <div class="xp-bar-wrap">
+              <div class="xp-bar" id="xpBar" style="width: 0%;"></div>
+            </div>
+            <div class="stat-chip green" id="levelChip">Новичок</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Фин. привычка дня</div>
+            <div class="stat-value" id="habitValue">«Отложи 10% дохода»</div>
+            <div class="stat-tag">Сделаешь — +15 XP</div>
+            <div class="stat-chip" id="habitChip">Сгенерировано AI</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="budget">
+            <span class="icon">📊</span> Бюджет
+          </button>
+          <button class="tab-btn" data-tab="chat">
+            <span class="icon">🤖</span> AI‑чат
+          </button>
+          <button class="tab-btn" data-tab="learn">
+            <span class="icon">📚</span> Обучение
+          </button>
+          <button class="tab-btn" data-tab="games">
+            <span class="icon">🎮</span> Игры
+          </button>
+          <button class="tab-btn" data-tab="goals">
+            <span class="icon">🎯</span> Цели
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <!-- Panels -->
+        <div class="panel" data-panel="budget">
+          <div class="panel-title-row">
+            <div>
+              <div class="panel-title">Личный бюджет</div>
+              <div class="panel-subtitle">Укажи доходы и расходы — AI покажет картину месяца.</div>
+            </div>
+            <div class="panel-badge">Режим: <span id="budgetModeLabel">Учебный</span></div>
+          </div>
+          <div class="panel-body">
+            <div class="form-row">
+              <select class="select" id="typeSelect">
+                <option value="income">Доход</option>
+                <option value="expense">Расход</option>
+              </select>
+              <input class="input" id="amountInput" type="number" placeholder="Сумма, ₽" />
+              <input class="input" id="titleInput" type="text" placeholder="Комментарий (зарплата, еда...)" />
+            </div>
+            <div class="form-row">
+              <select class="select" id="categorySelect">
+                <option value="base">Базовые потребности</option>
+                <option value="fun">Развлечения</option>
+                <option value="edu">Образование</option>
+                <option value="saving">Накопления</option>
+                <option value="debt">Долги/кредиты</option>
+              </select>
+              <button class="btn btn-primary" id="addRecordBtn">
+                <span>➕</span> Добавить
+              </button>
+              <button class="btn btn-secondary" id="clearRecordsBtn">
+                Очистить
+              </button>
+            </div>
+
+            <div class="section-title">Операции</div>
+            <div class="budget-list" id="budgetList"></div>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="chat" style="display:none;">
+          <div class="panel-title-row">
+            <div>
+              <div class="panel-title">AI‑куратор</div>
+              <div class="panel-subtitle" id="chatSubtitle">
+                Задавай вопросы про деньги — язык будет адаптирован под твой режим.
+              </div>
+            </div>
+            <div class="panel-badge" id="chatModeLabel">Тон: игровой</div>
+          </div>
+          <div class="panel-body">
+            <div class="chat-window" id="chatWindow"></div>
+            <div class="chat-input-row">
+              <input class="input" id="chatInput" placeholder="Спроси, например: «Как начать копить?»" />
+              <button class="btn btn-primary" id="chatSendBtn">Отправить</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="learn" style="display:none;">
+          <div class="panel-title-row">
+            <div>
+              <div class="panel-title">Обучение</div>
+              <div class="panel-subtitle" id="learnSubtitle">
+                Проходи уровни и открывай новые навыки обращения с деньгами.
+              </div>
+            </div>
+            <div class="panel-badge">3 мини‑модуля</div>
+          </div>
+          <div class="panel-body">
+            <div class="levels-row">
+              <div class="level-card">
+                <div class="level-label">Уровень 1</div>
+                <div class="level-name">Что такое деньги</div>
+                <div class="level-desc">
+                  Простое объяснение, откуда берутся деньги и зачем нужен бюджет.
+                </div>
+                <div class="level-xp">+20 XP за прохождение</div>
+              </div>
+              <div class="level-card">
+                <div class="level-label">Уровень 2</div>
+                <div class="level-name">Базовый бюджет</div>
+                <div class="level-desc">
+                  Научишься делить доход на траты, накопления и обязательные платежи.
+                </div>
+                <div class="level-xp">+30 XP за прохождение</div>
+              </div>
+              <div class="level-card">
+                <div class="level-label">Уровень 3</div>
+                <div class="level-name">Защита от ошибок</div>
+                <div class="level-desc">
+                  Как не залезть в долги и не попасться на мошенников.
+                </div>
+                <div class="level-xp">+40 XP за прохождение</div>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="completeLessonBtn" style="margin-top:8px;">
+              ✅ Отметить урок как пройден
+            </button>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="games" style="display:none;">
+          <div class="panel-title-row">
+            <div>
+              <div class="panel-title">Игры и челленджи</div>
+              <div class="panel-subtitle">
+                Тренируйся в формате мини‑игр: от бюджета до выгодных покупок.
+              </div>
+            </div>
+            <div class="panel-badge">+XP за каждую игру</div>
+          </div>
+          <div class="panel-body">
+            <div class="games-grid">
+              <div class="game-card">
+                <div class="game-title">«Создай бюджет семьи»</div>
+                <div class="game-desc">
+                  Распредели доход так, чтобы хватило и на обязательные траты, и на мечты.
+                </div>
+                <span class="badge-mini green">+25 XP</span>
+              </div>
+              <div class="game-card">
+                <div class="game-title">«Путь к мечте»</div>
+                <div class="game-desc">
+                  Планируй накопления на цель: телефон, авто или обучение.
+                </div>
+                <span class="badge-mini green">+30 XP</span>
+              </div>
+              <div class="game-card">
+                <div class="game-title">«Угадай выгодную покупку»</div>
+                <div class="game-desc">
+                  Сравнивай товары и выбирай, где условия реально лучше.
+                </div>
+                <span class="badge-mini green">+20 XP</span>
+              </div>
+              <div class="game-card">
+                <div class="game-title">«Юный инвестор (симулятор)»</div>
+                <div class="game-desc">
+                  Собери виртуальный портфель с разным риском — без реальных денег.
+                </div>
+                <span class="badge-mini green">+35 XP</span>
+              </div>
+            </div>
+
+            <div class="section-title">Достижения</div>
+            <div class="achievements-row" id="achievementsRow">
+              <div class="achievement done">🌱 Первый шаг: добавлен первый расход</div>
+              <div class="achievement">💰 Копилка: отложено 10% дохода</div>
+              <div class="achievement">📚 Ученик: пройдено 3 урока</div>
+              <div class="achievement">🎯 Целеустремлённый: создано 3 цели</div>
+              <div class="achievement">🛡 Анти‑мошенник: изучены правила безопасности</div>
+              <div class="achievement">📈 Инвестор: запущен симулятор</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="goals" style="display:none;">
+          <div class="panel-title-row">
+            <div>
+              <div class="panel-title">Финансовые цели</div>
+              <div class="panel-subtitle">
+                Определи мечту, срок и нужную сумму — план накоплений посчитается автоматически.
+              </div>
+            </div>
+            <div class="panel-badge">Визуальный прогресс</div>
+          </div>
+          <div class="panel-body">
+            <div class="form-row">
+              <input class="input" id="goalTitleInput" placeholder="Цель: телефон, авто, обучение..." />
+              <input class="input" id="goalAmountInput" type="number" placeholder="Сумма, ₽" />
+              <input class="input" id="goalMonthsInput" type="number" placeholder="Срок, месяцев" />
+            </div>
+            <button class="btn btn-primary" id="addGoalBtn">
+              🎯 Добавить цель
+            </button>
+
+            <div class="goals-list" id="goalsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modeSwitch = document.getElementById("modeSwitch");
+    const modePill = document.getElementById("modePill");
+    const modeOptions = modeSwitch.querySelectorAll(".mode-option");
+    const userRoleEl = document.getElementById("userRole");
+    const userNameEl = document.getElementById("userName");
+
+    const greetingTitleEl = document.getElementById("greetingTitle");
+    const greetingSubtitleEl = document.getElementById("greetingSubtitle");
+    const budgetModeLabel = document.getElementById("budgetModeLabel");
+    const chatModeLabel = document.getElementById("chatModeLabel");
+    const chatSubtitleEl = document.getElementById("chatSubtitle");
+    const learnSubtitleEl = document.getElementById("learnSubtitle");
+
+    let currentMode = "kid"; // "kid" | "adult"
+
+    function applyModeUI() {
+      if (currentMode === "kid") {
+        modePill.classList.remove("adult");
+        userRoleEl.textContent = "Режим: Ребенок";
+        userNameEl.textContent = "Гость • Уровень 1";
+        greetingTitleEl.textContent = "Привет! Построим твой первый бюджет 🎯";
+        greetingSubtitleEl.textContent =
+          "Отвечай на простые вопросы, выполняй задания — и прокачивай свой финансовый IQ.";
+        budgetModeLabel.textContent = "Учебный";
+        chatModeLabel.textContent = "Тон: игровой";
+        chatSubtitleEl.textContent =
+          "Задавай вопросы простым языком — FIN‑GURU объяснит всё на примерах из жизни.";
+        learnSubtitleEl.textContent =
+          "Короткие уроки и мини‑игры помогают сформировать правильные привычки с детства.";
+      } else {
+        modePill.classList.add("adult");
+        userRoleEl.textContent = "Режим: Взрослый";
+        userNameEl.textContent = "Гость • Уровень 1 • Фин‑новичок";
+        greetingTitleEl.textContent = "Спланируем твой денежный поток на месяц 💼";
+        greetingSubtitleEl.textContent =
+          "Разберём доходы и расходы, настроим цели и избежим типичных финансовых ошибок.";
+        budgetModeLabel.textContent = "Практический";
+        chatModeLabel.textContent = "Тон: профессиональный";
+        chatSubtitleEl.textContent =
+          "Обсуждай бюджет, кредиты, инвестиции — FIN‑GURU переведёт сложное на понятный язык.";
+        learnSubtitleEl.textContent =
+          "Структурированные модули по бюджету, долгам, инвестициям и финансовой безопасности.";
+      }
+
+      modeOptions.forEach((opt) => {
+        const mode = opt.getAttribute("data-mode");
+        if (mode === currentMode) {
+          opt.classList.add("active");
+          opt.classList.remove("inactive");
+        } else {
+          opt.classList.remove("active");
+          opt.classList.add("inactive");
+        }
+      });
+    }
+
+    modeOptions.forEach((opt) => {
+      opt.addEventListener("click", () => {
+        const mode = opt.getAttribute("data-mode");
+        currentMode = mode;
+        applyModeUI();
+      });
+    });
+
+    applyModeUI();
+
+    // Tabs
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".panel");
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.getAttribute("data-tab");
+        tabButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        panels.forEach((panel) => {
+          if (panel.getAttribute("data-panel") === tab) {
+            panel.style.display = "block";
+          } else {
+            panel.style.display = "none";
+          }
+        });
+      });
+    });
+
+    // Simple state for budget
+    const balanceValueEl = document.getElementById("balanceValue");
+    const balanceTagEl = document.getElementById("balanceTag");
+    const balanceChipEl = document.getElementById("balanceChip");
+
+    const levelValueEl = document.getElementById("levelValue");
+    const xpValueEl = document.getElementById("xpValue");
+    const xpBarEl = document.getElementById("xpBar");
+    const levelChipEl = document.getElementById("levelChip");
+
+    const habitValueEl = document.getElementById("habitValue");
+    const habitChipEl = document.getElementById("habitChip");
+
+    const typeSelect = document.getElementById("typeSelect");
+    const amountInput = document.getElementById("amountInput");
+    const titleInput = document.getElementById("titleInput");
+    const categorySelect = document.getElementById("categorySelect");
+    const addRecordBtn = document.getElementById("addRecordBtn");
+    const clearRecordsBtn = document.getElementById("clearRecordsBtn");
+    const budgetListEl = document.getElementById("budgetList");
+
+    let records = [];
+    let incomeSum = 0;
+    let expenseSum = 0;
+    let xp = 0;
+    let level = 1;
+
+    const habits = [
+      "«Отложи 10% дохода»",
+      "«Запиши все траты за день»",
+      "«Не трать на импульсные покупки»",
+      "«Сравни цены перед крупной покупкой»",
+      "«Проверь подписки: что можно отключить?»",
+    ];
+
+    function updateXP(add) {
+      xp += add;
+      const prevLevel = level;
+      while (xp >= 100) {
+        xp -= 100;
+        level++;
+      }
+      levelValueEl.textContent = level;
+      xpValueEl.textContent = xp + " / 100 XP";
+      const percent = (xp / 100) * 100;
+      xpBarEl.style.width = percent + "%";
+
+      if (level === 1) {
+        levelChipEl.textContent = "Новичок";
+      } else if (level <= 3) {
+        levelChipEl.textContent = "Осознанный";
+      } else {
+        levelChipEl.textContent = "Продвинутый";
+      }
+
+      if (level !== prevLevel) {
+        habitChipEl.textContent = "Апгрейд уровня! 🎉";
+        setTimeout(() => {
+          habitChipEl.textContent = "Сгенерировано AI";
+        }, 2500);
+      }
+    }
+
+    function refreshBudget() {
+      const balance = incomeSum - expenseSum;
+      balanceValueEl.textContent = balance.toLocaleString("ru-RU") + " ₽";
+      if (incomeSum === 0 && expenseSum === 0) {
+        balanceTagEl.textContent = "Добавь доходы и траты";
+        balanceChipEl.textContent = "Совет появится позже";
+      } else {
+        const expensePercent = incomeSum ? Math.round((expenseSum / incomeSum) * 100) : 0;
+        if (balance >= 0) {
+          balanceTagEl.textContent =
+            "Свободный остаток " + balance.toLocaleString("ru-RU") + " ₽";
+          balanceChipEl.textContent =
+            "Расходы: " + expensePercent + "% от дохода — это в пределах нормы";
+          balanceChipEl.classList.remove("red");
+          balanceChipEl.classList.add("green");
+        } else {
+          balanceTagEl.textContent = "Траты больше дохода — есть риск долгов.";
+          balanceChipEl.textContent = "Снизить расходы или увеличить доходы";
+          balanceChipEl.classList.remove("green");
+          balanceChipEl.classList.add("red");
+        }
+      }
+
+      // Random habit
+      const h = habits[Math.floor(Math.random() * habits.length)];
+      habitValueEl.textContent = h;
+    }
+
+    function renderRecords() {
+      budgetListEl.innerHTML = "";
+      if (!records.length) {
+        const empty = document.createElement("div");
+        empty.style.fontSize = "12px";
+        empty.style.color = "var(--muted)";
+        empty.textContent = "Пока нет операций. Добавь доход или расход.";
+        budgetListEl.appendChild(empty);
+        return;
+      }
+
+      records.forEach((r, idx) => {
+        const div = document.createElement("div");
+        div.className = "budget-item";
+        const left = document.createElement("div");
+        left.innerHTML =
+          "<div>" +
+          (r.title || "Без комментария") +
+          "</div><div style='font-size:11px;color:var(--muted);'>" +
+          r.categoryLabel +
+          "</div>";
+        const right = document.createElement("div");
+        const tag = document.createElement("span");
+        tag.className = "tag-pill " + (r.type === "income" ? "green" : "red");
+        tag.textContent = (r.type === "income" ? "+ " : "- ") + r.amount.toLocaleString("ru-RU") + " ₽";
+        right.appendChild(tag);
+        div.appendChild(left);
+        div.appendChild(right);
+        budgetListEl.appendChild(div);
+      });
+    }
+
+    addRecordBtn.addEventListener("click", () => {
+      const amount = parseFloat(amountInput.value);
+      const title = titleInput.value.trim();
+      const type = typeSelect.value;
+      const category = categorySelect.value;
+
+      if (!amount || amount <= 0) {
+        alert("Укажи сумму больше нуля.");
+        return;
+      }
+
+      const categoryLabels = {
+        base: "Базовые потребности",
+        fun: "Развлечения",
+        edu: "Образование",
+        saving: "Накопления",
+        debt: "Долги/кредиты",
+      };
+
+      if (type === "income") {
+        incomeSum += amount;
+      } else {
+        expenseSum += amount;
+      }
+
+      records.unshift({
+        type,
+        amount,
+        title,
+        category,
+        categoryLabel: categoryLabels[category] || category,
+      });
+
+      amountInput.value = "";
+      titleInput.value = "";
+
+      refreshBudget();
+      renderRecords();
+      updateXP(10);
+    });
+
+    clearRecordsBtn.addEventListener("click", () => {
+      if (!records.length) return;
+      if (!confirm("Очистить все операции?")) return;
+      records = [];
+      incomeSum = 0;
+      expenseSum = 0;
+      refreshBudget();
+      renderRecords();
+    });
+
+    refreshBudget();
+    renderRecords();
+
+    // Chat
+    const chatWindow = document.getElementById("chatWindow");
+    const chatInput = document.getElementById("chatInput");
+    const chatSendBtn = document.getElementById("chatSendBtn");
+
+    function appendMessage(text, from) {
+      const div = document.createElement("div");
+      div.className = "msg " + from;
+      div.textContent = text;
+      chatWindow.appendChild(div);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function botReply(userText) {
+      const text = userText.toLowerCase();
+
+      let answer = "";
+      if (text.includes("копить") || text.includes("накоп")) {
+        if (currentMode === "kid") {
+          answer =
+            "Начни с простого: каждый раз, когда получаешь деньги, откладывай хотя бы 10% в копилку. Представь, что платишь сначала себе, а уже потом — всем остальным.";
+        } else {
+          answer =
+            "Классическое правило — откладывать минимум 10–20% от чистого дохода сразу после получения, а не в конце месяца. Автоперевод на отдельный счёт делает эту привычку гораздо устойчивее.";
+        }
+      } else if (text.includes("бюджет") || text.includes("траты")) {
+        if (currentMode === "kid") {
+          answer =
+            "Бюджет — это план: сколько денег придёт и на что ты их потратишь. Запиши доход, а потом раздели его на категории: обязательные траты, желания и копилка.";
+        } else {
+          answer =
+            "Начни с фиксации всех доходов и расходов за месяц. Раздели траты на обязательные, переменные и необязательные — это откроет тебе точки, где можно оптимизировать расходы без потери качества жизни.";
+        }
+      } else if (text.includes("инвест") || text.includes("вклад")) {
+        answer =
+          "Перед инвестициями важно иметь подушку безопасности на 3–6 месяцев жизни и не иметь критичных долгов. Инвестиции — это марафон, а не спринт: регулярные взносы и диверсификация снижают риск.";
+      } else if (text.includes("долг") || text.includes("кредит")) {
+        answer =
+          "Главное правило безопасного долга: ежемесячные платежи по всем кредитам не должны превышать примерно трети твоего дохода. Если дольше закрывать нечем, важно составить план погашения и отказаться от новых обязательств.";
+      } else {
+        answer =
+          "Хороший вопрос. Сформулируй его конкретнее: например, «как разделить доход по правилам 50/30/20?» или «как быстрее закрыть кредит?». Я подскажу стратегию.";
+      }
+
+      appendMessage(answer, "ai");
+      updateXP(5);
+    }
+
+    function sendChat() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      appendMessage(text, "user");
+      chatInput.value = "";
+      setTimeout(() => botReply(text), 400);
+    }
+
+    chatSendBtn.addEventListener("click", sendChat);
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendChat();
+    });
+
+    // Learning
+    const completeLessonBtn = document.getElementById("completeLessonBtn");
+    completeLessonBtn.addEventListener("click", () => {
+      updateXP(25);
+      alert("Урок отмечен как пройден. Ты получил +25 XP!");
+    });
+
+    // Goals
+    const goalTitleInput = document.getElementById("goalTitleInput");
+    const goalAmountInput = document.getElementById("goalAmountInput");
+    const goalMonthsInput = document.getElementById("goalMonthsInput");
+    const addGoalBtn = document.getElementById("addGoalBtn");
+    const goalsListEl = document.getElementById("goalsList");
+
+    let goals = [];
+
+    function renderGoals() {
+      goalsListEl.innerHTML = "";
+      if (!goals.length) {
+        const empty = document.createElement("div");
+        empty.style.fontSize = "12px";
+        empty.style.color = "var(--muted)";
+        empty.textContent = "Добавь первую финансовую цель.";
+        goalsListEl.appendChild(empty);
+        return;
+      }
+
+      goals.forEach((g) => {
+        const div = document.createElement("div");
+        div.className = "goal-item";
+        const left = document.createElement("div");
+        left.innerHTML =
+          "<div class='goal-title'>" +
+          g.title +
+          "</div><div class='goal-meta'>Сумма: " +
+          g.amount.toLocaleString("ru-RU") +
+          " ₽ • Срок: " +
+          g.months +
+          " мес.</div>";
+        const right = document.createElement("div");
+        const badge = document.createElement("span");
+        badge.className = "badge-soft";
+        badge.textContent =
+          "Нужно откладывать ≈ " +
+          g.perMonth.toLocaleString("ru-RU") +
+          " ₽ / мес.";
+        right.appendChild(badge);
+        div.appendChild(left);
+        div.appendChild(right);
+        goalsListEl.appendChild(div);
+      });
+    }
+
+    renderGoals();
+
+    addGoalBtn.addEventListener("click", () => {
+      const title = goalTitleInput.value.trim();
+      const amount = parseFloat(goalAmountInput.value);
+      const months = parseInt(goalMonthsInput.value, 10);
+
+      if (!title || !amount || amount <= 0 || !months || months <= 0) {
+        alert("Заполни цель, сумму и срок (в месяцах).");
+        return;
+      }
+
+      const perMonth = Math.ceil(amount / months);
+
+      goals.unshift({ title, amount, months, perMonth });
+      goalTitleInput.value = "";
+      goalAmountInput.value = "";
+      goalMonthsInput.value = "";
+
+      renderGoals();
+      updateXP(15);
+    });
+  </script>
+</body>
+</html>
